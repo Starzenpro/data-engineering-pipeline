@@ -30,3 +30,7 @@ jobs:
           test "$(psql -Atc 'SELECT count(*) FROM subscription_loads')" = '2'
           test "$(psql -Atc 'SELECT count(*) FROM subscription_loads WHERE source_rows = 7 AND accepted_rows = 4 AND rejected_rows = 3')" = '2'
           test "$(psql -Atc 'SELECT count(DISTINCT staged_sha256) FROM subscription_loads')" = '1'
+          printf '%s\n' '{bad-json' '"{""service_id"":""S099"",""customer_id"":""C001"",""active"":""true"",""monthly_fee"":10}"' >> fixtures/subscriptions.csv
+          psql -v ON_ERROR_STOP=1 -f sql/load.sql
+          test "$(psql -Atc 'SELECT * FROM service_metrics')" = '2|255.00|5'
+          test "$(psql -Atc 'SELECT count(*) FROM quarantine WHERE reason IN ($$malformed json$$, $$invalid active flag type$$)')" = '2'
