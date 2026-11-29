@@ -1,5 +1,15 @@
 BEGIN;
 
+\if :{?execution_id}
+SELECT EXISTS (
+    SELECT 1 FROM subscription_executions WHERE id = :execution_id AND status = 'started' FOR UPDATE
+) AS execution_started \gset
+\if :execution_started
+\else
+SELECT 1 / 0;
+\endif
+\endif
+
 CREATE TABLE IF NOT EXISTS subscriptions (
     service_id text PRIMARY KEY,
     customer_id text NOT NULL,
@@ -77,7 +87,14 @@ SELECT 'fixtures/subscriptions.csv',
        encode(sha256(convert_to(coalesce(string_agg(raw_record::text, E'\n' ORDER BY raw_record::text COLLATE "C"), ''), 'UTF8')), 'hex'),
        transaction_timestamp(), clock_timestamp(), count(*),
        count(*) FILTER (WHERE reason IS NULL), count(*) FILTER (WHERE reason IS NOT NULL)
-FROM validated;
+FROM validated
+RETURNING execution_id AS committed_load_id \gset
+
+\if :{?execution_id}
+UPDATE subscription_executions
+SET status = 'succeeded', finished_at = clock_timestamp(), load_id = :committed_load_id
+WHERE id = :execution_id;
+\endif
 
 COMMIT;
 TABLE service_metrics;

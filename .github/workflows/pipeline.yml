@@ -34,3 +34,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f sql/load.sql
           test "$(psql -Atc 'SELECT * FROM service_metrics')" = '2|255.00|5'
           test "$(psql -Atc 'SELECT count(*) FROM quarantine WHERE reason IN ($$malformed json$$, $$invalid active flag type$$)')" = '2'
+          bash scripts/load-subscriptions.sh
+          printf '"unterminated\n' >> fixtures/subscriptions.csv
+          if bash scripts/load-subscriptions.sh; then exit 1; fi
+          test "$(psql -Atc 'SELECT string_agg(status, $$,$$ ORDER BY id) FROM subscription_executions')" = 'succeeded,failed'
+          test "$(psql -Atc 'SELECT count(*) FROM subscription_loads')" = '4'
+          test "$(psql -Atc 'SELECT * FROM service_metrics')" = '2|255.00|5'

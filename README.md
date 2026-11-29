@@ -25,3 +25,11 @@ its data changes, so an aborted load leaves no success row.
 PostgreSQL 16 stages CSV fields as text and stores invalid JSON fields as
 JSON strings in quarantine. Required fields must have their native JSON
 types. CSV framing errors still abort the load transaction.
+
+Run bash scripts/load-subscriptions.sh from a checkout with an immutable
+source fixture for the duration of the load. The wrapper records the source
+file SHA-256 separately from the staging fingerprint and links successful
+executions to their committed counts. CSV framing failures roll back data
+and leave a separate failed execution row. If the wrapper is interrupted,
+confirm it and its psql process have stopped, then mark the affected started
+row interrupted before rerunning. Interrupted runs are reconciled manually.
