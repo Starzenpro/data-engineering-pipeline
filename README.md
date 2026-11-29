@@ -14,3 +14,10 @@ Run the same command twice. Both runs should report two active customers,
 255.00 in recurring revenue and three quarantined records. The database
 transaction rolls back if the load fails. Earlier rejected records remain
 in quarantine for review. The fixture contains synthetic subscriptions only.
+
+Query subscription_loads for committed executions and per-run record counts.
+The SHA-256 identifies the sorted canonical JSON records received in staging.
+Reordering rows or changing CSV formatting leaves this fingerprint stable.
+Each successful rerun adds an execution row. The subscription and quarantine
+tables retain their existing duplicate protection. The history row commits with
+its data changes, so an aborted load leaves no success row.

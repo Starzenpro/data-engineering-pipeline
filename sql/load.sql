@@ -12,6 +12,18 @@ CREATE TABLE IF NOT EXISTS quarantine (
     raw_record jsonb PRIMARY KEY
 );
 
+CREATE TABLE IF NOT EXISTS subscription_loads (
+    execution_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source_name text NOT NULL,
+    staged_sha256 text NOT NULL,
+    started_at timestamptz NOT NULL,
+    completed_at timestamptz NOT NULL,
+    source_rows bigint NOT NULL,
+    accepted_rows bigint NOT NULL,
+    rejected_rows bigint NOT NULL,
+    CHECK (source_rows = accepted_rows + rejected_rows)
+);
+
 CREATE TEMP TABLE incoming (raw_record jsonb NOT NULL) ON COMMIT DROP;
 \copy incoming FROM 'fixtures/subscriptions.csv' CSV HEADER
 
@@ -46,6 +58,14 @@ SELECT count(DISTINCT customer_id) FILTER (WHERE active) AS active_customers,
        coalesce(sum(monthly_fee) FILTER (WHERE active), 0) AS recurring_revenue,
        (SELECT count(*) FROM quarantine) AS rejected_records
 FROM subscriptions;
+
+INSERT INTO subscription_loads
+    (source_name, staged_sha256, started_at, completed_at, source_rows, accepted_rows, rejected_rows)
+SELECT 'fixtures/subscriptions.csv',
+       encode(sha256(convert_to(coalesce(string_agg(raw_record::text, E'\n' ORDER BY raw_record::text COLLATE "C"), ''), 'UTF8')), 'hex'),
+       transaction_timestamp(), clock_timestamp(), count(*),
+       count(*) FILTER (WHERE reason IS NULL), count(*) FILTER (WHERE reason IS NOT NULL)
+FROM validated;
 
 COMMIT;
 TABLE service_metrics;
