@@ -27,3 +27,6 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f sql/load.sql
           test "$(psql -Atc 'SELECT * FROM service_metrics')" = '2|255.00|3'
           test "$(psql -Atc 'SELECT count(*) FROM subscriptions')" = '4'
+          test "$(psql -Atc 'SELECT count(*) FROM subscription_loads')" = '2'
+          test "$(psql -Atc 'SELECT count(*) FROM subscription_loads WHERE source_rows = 7 AND accepted_rows = 4 AND rejected_rows = 3')" = '2'
+          test "$(psql -Atc 'SELECT count(DISTINCT staged_sha256) FROM subscription_loads')" = '1'
