@@ -1,0 +1,29 @@
+name: Telecom pipeline
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pipeline-fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: pipeline-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load, rerun and validate results
+        run: |
+          psql -v ON_ERROR_STOP=1 -f sql/load.sql
+          psql -v ON_ERROR_STOP=1 -f sql/load.sql
+          test "$(psql -Atc 'SELECT * FROM service_metrics')" = '2|255.00|3'
+          test "$(psql -Atc 'SELECT count(*) FROM subscriptions')" = '4'

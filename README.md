@@ -1,2 +1,16 @@
 # Enterprise-Data-Engineering-Pipeline-Automated-ETL-for-Business-Intelligence
 Building a production-grade data pipeline that transforms raw data into actionable business insights
+
+## Synthetic telecom subscription pipeline
+
+From the repository root, set PGHOST, PGUSER and PGDATABASE for an
+isolated PostgreSQL 16 database. Run psql -v ON_ERROR_STOP=1 -f sql/load.sql.
+The loader imports the versioned CSV fixture into temporary raw staging,
+validates fields and duplicate service IDs, quarantines invalid rows and
+upserts valid records by service ID. service_metrics reports distinct active
+customers, recurring revenue in synthetic currency units and rejected records.
+
+Run the same command twice. Both runs should report two active customers,
+255.00 in recurring revenue and three quarantined records. The database
+transaction rolls back if the load fails. Earlier rejected records remain
+in quarantine for review. The fixture contains synthetic subscriptions only.
