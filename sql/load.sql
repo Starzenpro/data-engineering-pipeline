@@ -24,19 +24,31 @@ CREATE TABLE IF NOT EXISTS subscription_loads (
     CHECK (source_rows = accepted_rows + rejected_rows)
 );
 
-CREATE TEMP TABLE incoming (raw_record jsonb NOT NULL) ON COMMIT DROP;
+CREATE TEMP TABLE incoming (raw_text text NOT NULL) ON COMMIT DROP;
 \copy incoming FROM 'fixtures/subscriptions.csv' CSV HEADER
 
 CREATE TEMP VIEW validated AS
+WITH parsed AS (
+    SELECT CASE WHEN pg_input_is_valid(raw_text, 'jsonb') THEN raw_text::jsonb
+                ELSE to_jsonb(raw_text) END AS raw_record,
+           NOT pg_input_is_valid(raw_text, 'jsonb') AS malformed
+    FROM incoming
+)
 SELECT raw_record,
        CASE
+           WHEN malformed THEN 'malformed json'
+           WHEN jsonb_typeof(raw_record) <> 'object' THEN 'expected json object'
+           WHEN jsonb_typeof(raw_record->'service_id') IS DISTINCT FROM 'string' THEN 'invalid service id type'
+           WHEN jsonb_typeof(raw_record->'customer_id') IS DISTINCT FROM 'string' THEN 'invalid customer id type'
+           WHEN jsonb_typeof(raw_record->'active') IS DISTINCT FROM 'boolean' THEN 'invalid active flag type'
+           WHEN jsonb_typeof(raw_record->'monthly_fee') IS DISTINCT FROM 'number' THEN 'invalid fee type'
            WHEN coalesce(raw_record->>'service_id', '') !~ '^S[0-9]{3}$' THEN 'invalid service id'
            WHEN coalesce(raw_record->>'customer_id', '') !~ '^C[0-9]{3}$' THEN 'invalid customer id'
            WHEN coalesce(raw_record->>'active', '') NOT IN ('true', 'false') THEN 'invalid active flag'
            WHEN coalesce(raw_record->>'monthly_fee', '') !~ '^[0-9]{1,8}(\.[0-9]{1,2})?$' THEN 'invalid fee'
            WHEN count(*) OVER (PARTITION BY raw_record->>'service_id') > 1 THEN 'duplicate service id'
        END AS reason
-FROM incoming;
+FROM parsed;
 
 INSERT INTO quarantine
 SELECT DISTINCT reason, raw_record FROM validated WHERE reason IS NOT NULL

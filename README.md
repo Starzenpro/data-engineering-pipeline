@@ -21,3 +21,7 @@ Reordering rows or changing CSV formatting leaves this fingerprint stable.
 Each successful rerun adds an execution row. The subscription and quarantine
 tables retain their existing duplicate protection. The history row commits with
 its data changes, so an aborted load leaves no success row.
+
+PostgreSQL 16 stages CSV fields as text and stores invalid JSON fields as
+JSON strings in quarantine. Required fields must have their native JSON
+types. CSV framing errors still abort the load transaction.
