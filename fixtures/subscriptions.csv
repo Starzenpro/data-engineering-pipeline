@@ -1,0 +1,8 @@
+raw_record
+"{""service_id"":""S001"",""customer_id"":""C001"",""active"":true,""monthly_fee"":80.50}"
+"{""service_id"":""S002"",""customer_id"":""C002"",""active"":true,""monthly_fee"":125}"
+"{""service_id"":""S003"",""customer_id"":""C001"",""active"":true,""monthly_fee"":49.50}"
+"{""service_id"":""S004"",""customer_id"":""C003"",""active"":false,""monthly_fee"":90}"
+"{""service_id"":""S005"",""customer_id"":""C004"",""active"":true,""monthly_fee"":-10}"
+"{""service_id"":""S006"",""customer_id"":""C004"",""active"":true,""monthly_fee"":10}"
+"{""service_id"":""S006"",""customer_id"":""C005"",""active"":true,""monthly_fee"":11}"
