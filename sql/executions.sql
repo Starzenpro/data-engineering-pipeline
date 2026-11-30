@@ -8,3 +8,6 @@ CREATE TABLE IF NOT EXISTS subscription_executions (
     failure_reason text,
     load_id bigint
 );
+
+ALTER TABLE subscription_executions ADD COLUMN IF NOT EXISTS worker_id text;
+ALTER TABLE subscription_executions ADD COLUMN IF NOT EXISTS recovered_by text;

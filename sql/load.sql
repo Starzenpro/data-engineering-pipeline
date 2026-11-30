@@ -81,6 +81,13 @@ SELECT count(DISTINCT customer_id) FILTER (WHERE active) AS active_customers,
        (SELECT count(*) FROM quarantine) AS rejected_records
 FROM subscriptions;
 
+\if :{?customer_checksum}
+\ir load-customers.sql
+\endif
+\if :{?installation_checksum}
+\ir load-installations.sql
+\endif
+
 INSERT INTO subscription_loads
     (source_name, staged_sha256, started_at, completed_at, source_rows, accepted_rows, rejected_rows)
 SELECT 'fixtures/subscriptions.csv',

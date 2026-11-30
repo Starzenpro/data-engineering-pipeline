@@ -21,6 +21,27 @@ jobs:
       PGPASSWORD: pipeline-fixture
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise recovery and customer lineage
+        env:
+          PGDATABASE: recovery_fixture
+        run: |
+          createdb --maintenance-db=postgres recovery_fixture
+          bash scripts/test-recovery.sh
+      - name: Verify read-only reporting against recovered data
+        env:
+          PGDATABASE: recovery_fixture
+        run: |
+          python -m pip install -r reporting-requirements.txt
+          python - <<'PY'
+          from reporting import report
+          payload = report(10)
+          assert payload["metrics"]["recurring_revenue"] == "255.00"
+          assert payload["installations"] == {"registered": 3, "completed": 2}
+          assert [run["status"] for run in payload["runs"]] == ["succeeded", "succeeded", "interrupted"]
+          PY
       - name: Load, rerun and validate results
         run: |
           psql -v ON_ERROR_STOP=1 -f sql/load.sql
