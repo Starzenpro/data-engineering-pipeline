@@ -42,6 +42,12 @@ jobs:
           assert payload["installations"] == {"registered": 3, "completed": 2}
           assert [run["status"] for run in payload["runs"]] == ["succeeded", "succeeded", "interrupted"]
           PY
+      - name: Protect installation ownership and finalize failures under contention
+        env:
+          PGDATABASE: integrity_fixture
+        run: |
+          createdb --maintenance-db=postgres integrity_fixture
+          bash scripts/test-installation-integrity.sh
       - name: Load, rerun and validate results
         run: |
           psql -v ON_ERROR_STOP=1 -f sql/load.sql

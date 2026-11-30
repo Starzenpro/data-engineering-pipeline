@@ -14,4 +14,20 @@ INSERT INTO subscription_executions (source_name, source_sha256, status, worker_
 VALUES ('fixtures/subscriptions.csv', :'checksum', 'started', :'worker_id')
 RETURNING id AS execution_id \gset
 \echo Execution :execution_id
+-- Keep this session (and its advisory lock) after a load error. SQL errors
+-- abort the load transaction and COMMIT ends that aborted transaction.
+\set ON_ERROR_ROLLBACK off
+\set ON_ERROR_STOP off
 \ir load.sql
+\set ON_ERROR_STOP on
+
+SELECT status = 'succeeded' AS load_succeeded
+FROM subscription_executions WHERE id = :execution_id \gset
+\if :load_succeeded
+\else
+SET lock_timeout = 0;
+UPDATE subscription_executions
+SET status = 'failed', finished_at = clock_timestamp(), failure_reason = 'load command failed'
+WHERE id = :execution_id AND status = 'started';
+DO $$ BEGIN RAISE EXCEPTION 'Managed load failed; see preceding errors'; END $$;
+\endif

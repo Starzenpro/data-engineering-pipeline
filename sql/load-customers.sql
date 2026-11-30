@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS customer_quarantine (
 
 CREATE TEMP TABLE customer_stage (customer_id text, segment text, region text) ON COMMIT DROP;
 \copy customer_stage FROM 'fixtures/customers.csv' CSV HEADER
+\if :ERROR
+    SELECT 1 / 0;
+\endif
 
 CREATE TEMP VIEW validated_customers AS
 SELECT *, CASE

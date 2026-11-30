@@ -22,16 +22,6 @@ installation_checksum=$(snapshot_checksum installations.csv)
 
 worker_id=$(basename "$snapshot")
 cd "$snapshot"
-if psql -X -v ON_ERROR_STOP=1 -v checksum="$checksum" -v customer_checksum="$customer_checksum" \
+psql -X -v ON_ERROR_STOP=1 -v checksum="$checksum" -v customer_checksum="$customer_checksum" \
     -v installation_checksum="$installation_checksum" -v worker_id="$worker_id" \
-    -f "$repository/sql/run-subscriptions.sql"; then
-    exit 0
-else
-    result=$?
-    psql -X -v ON_ERROR_STOP=1 -v worker_id="$worker_id" <<'SQL'
-UPDATE subscription_executions
-SET status = 'failed', finished_at = clock_timestamp(), failure_reason = 'load command failed'
-WHERE worker_id = :'worker_id' AND status = 'started';
-SQL
-    exit "$result"
-fi
+    -f "$repository/sql/run-subscriptions.sql"

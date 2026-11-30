@@ -7,6 +7,20 @@ CREATE TABLE IF NOT EXISTS installation_facts (
     CHECK ((status = 'completed') = (completed_on IS NOT NULL))
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS subscriptions_service_customer_key
+    ON subscriptions(service_id, customer_id);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'installation_facts'::regclass AND conname = 'installation_subscription_owner_fk'
+    ) THEN
+        ALTER TABLE installation_facts ADD CONSTRAINT installation_subscription_owner_fk
+            FOREIGN KEY (service_id, customer_id) REFERENCES subscriptions(service_id, customer_id);
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS installation_loads (
     execution_id bigint PRIMARY KEY REFERENCES subscription_executions(id),
     source_name text NOT NULL,
@@ -25,6 +39,9 @@ CREATE TEMP TABLE installation_stage (
     installation_id text, customer_id text, service_id text, status text, completed_on text
 ) ON COMMIT DROP;
 \copy installation_stage FROM 'fixtures/installations.csv' CSV HEADER
+\if :ERROR
+    SELECT 1 / 0;
+\endif
 
 CREATE TEMP VIEW validated_installations AS
 SELECT i.*, CASE

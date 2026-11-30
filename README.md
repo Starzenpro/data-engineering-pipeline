@@ -34,6 +34,9 @@ and the subscription load keeps the distinct canonical staging fingerprint.
 The PostgreSQL session holds a pipeline-specific advisory lock from recovery
 through commit. A later worker marks a prior unfinished managed execution
 interrupted only after acquiring that lock, and records who recovered it.
+When the load transaction fails, the same session records the failure
+before releasing the lock. A lost session before finalization remains
+recoverable as interrupted.
 Legacy rows lack ownership evidence and require operator review. Use the
 managed wrapper for all concurrent workers. Direct `sql/load.sql` runs are
 available for isolated baseline demonstrations.
@@ -44,8 +47,11 @@ load. `customer_loads` records the source hash and counts by execution.
 `subscription_customer_details` joins subscriptions to their customer
 dimension and flags unresolved references, including historical rows.
 
-Installation facts require an existing service and a matching customer at
-ingestion. Completion dates must be valid ISO calendar dates. The fixture
+Installation facts reference the subscription's service and customer as a
+pair. The database rejects reassignment of a subscription while an
+installation references its current owner. Applying this constraint to an
+existing store validates historical pairs and stops the load if any
+are inconsistent. Completion dates must be valid ISO calendar dates. The fixture
 loads three facts and quarantines one mismatched customer and service.
 Installation source hashes, counts and quarantines are linked to the
 managed execution.
