@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telecom pipeline reporting</title>
+<link rel="stylesheet" href="/assets/report.css">
+<script src="/assets/report.js" defer></script>
+<main>
+  <h1>Telecom pipeline reporting</h1>
+  <p>Synthetic subscriptions, customers and installations from PostgreSQL.</p>
+  <button id="refresh">Refresh</button>
+  <p id="message" role="status">Loading database metrics…</p>
+  <dl id="metrics"></dl>
+  <section>
+    <h2>Recent ingestion runs</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Execution</th><th>Status</th><th>Started</th><th>Subscriptions accepted</th>
+        <th>Subscriptions quarantined</th><th>Customers accepted</th><th>Customers quarantined</th>
+        <th>Installations accepted</th><th>Installations quarantined</th></tr></thead>
+      <tbody id="runs"></tbody>
+    </table></div>
+  </section>
+</main>
+</html>

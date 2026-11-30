@@ -1,0 +1,7 @@
+customer_id,segment,region
+C001,residential,Gauteng
+C002,business,Western Cape
+C003,residential,KwaZulu-Natal
+C004,business,Gauteng
+C005,residential,Eastern Cape
+invalid,residential,Gauteng

@@ -1,0 +1,5 @@
+installation_id,customer_id,service_id,status,completed_on
+I001,C001,S001,completed,2026-09-20
+I002,C002,S002,completed,2026-10-10
+I003,C001,S003,scheduled,
+I004,C003,S001,scheduled,

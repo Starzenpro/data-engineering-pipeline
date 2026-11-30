@@ -36,6 +36,9 @@ CREATE TABLE IF NOT EXISTS subscription_loads (
 
 CREATE TEMP TABLE incoming (raw_text text NOT NULL) ON COMMIT DROP;
 \copy incoming FROM 'fixtures/subscriptions.csv' CSV HEADER
+\if :ERROR
+    SELECT 1 / 0; -- Also abort if psql failed to open a local file.
+\endif
 
 CREATE TEMP VIEW validated AS
 WITH parsed AS (
@@ -81,6 +84,13 @@ SELECT count(DISTINCT customer_id) FILTER (WHERE active) AS active_customers,
        (SELECT count(*) FROM quarantine) AS rejected_records
 FROM subscriptions;
 
+\if :{?customer_checksum}
+\ir load-customers.sql
+\endif
+\if :{?installation_checksum}
+\ir load-installations.sql
+\endif
+
 INSERT INTO subscription_loads
     (source_name, staged_sha256, started_at, completed_at, source_rows, accepted_rows, rejected_rows)
 SELECT 'fixtures/subscriptions.csv',
@@ -91,9 +101,11 @@ FROM validated
 RETURNING execution_id AS committed_load_id \gset
 
 \if :{?execution_id}
+\if :{?committed_load_id}
 UPDATE subscription_executions
 SET status = 'succeeded', finished_at = clock_timestamp(), load_id = :committed_load_id
 WHERE id = :execution_id;
+\endif
 \endif
 
 COMMIT;
