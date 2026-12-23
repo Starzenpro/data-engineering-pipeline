@@ -7,3 +7,16 @@ dd { margin: 0; font-size: 1.8rem; font-weight: 650; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: .6rem; border-bottom: 1px solid #cbd8d0; }
+
+:root { --accent: #12634e; }
+main { padding: 2.2rem 1.5rem; }
+h1 { font-size:clamp(1.8rem,4vw,2.65rem); letter-spacing:-.045em; margin:0 0 .45rem; }
+h1::before { display:block; content:"DATA QUALITY   /   TELECOM"; color:var(--accent); letter-spacing:.16em; font-size:.76rem; margin-bottom:.65rem; }
+h2 { font-size:1.25rem; letter-spacing:-.02em; }
+button { border:none; background:var(--accent); color:white; border-radius:6px; padding:.55rem 1rem; font-weight:600; cursor:pointer; }
+button:disabled { opacity:.6; }
+section { box-shadow:0 4px 16px #17223408; }
+dd { color:var(--accent); margin:0; }
+th { background:#f4f7fb; font-size:.875rem; }
+textarea { box-sizing:border-box; border:1px solid #93a8bd; border-radius:5px; padding:.6rem; margin:.6rem 0; }
+@media(min-width:800px){main { position:relative; } #refresh { position:absolute; top:3.5rem; right:1.5rem; }}

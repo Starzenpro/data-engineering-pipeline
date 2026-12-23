@@ -1,5 +1,33 @@
-# Enterprise-Data-Engineering-Pipeline-Automated-ETL-for-Business-Intelligence
-Building a production-grade data pipeline that transforms raw data into actionable business insights
+# Telecom data pipeline
+
+Load synthetic customer, subscription and installation records into PostgreSQL. The reporting dashboard connects business metrics to the ingestion runs that produced them.
+
+![PostgreSQL dashboard showing two successful loads and stable subscription metrics](docs/demo.jpg)
+
+## Run the demo
+
+Install PostgreSQL 16 server and client tools on Linux. Run as a regular user with `initdb`, `pg_ctl`, `psql` and `sha256sum` on PATH. Run these commands from the repository root in a Bash terminal with Python 3.12.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r reporting-requirements.txt
+bash demo.sh
+```
+
+Open the [report](http://127.0.0.1:8090/) or [JSON endpoint](http://127.0.0.1:8090/api/report). The demo creates a temporary cluster on a private Unix socket, loads the fixture twice and checks the totals after each run. Press Ctrl+C to stop the server and remove the temporary cluster.
+
+## What to verify
+
+| Check | Expected result |
+| --- | --- |
+| Execution history | Two successful managed runs |
+| Subscription totals | Four stored records and two active customers |
+| Monthly recurring revenue | 255.00 synthetic currency units after both runs |
+| Data quality | Three quarantined subscriptions and zero unresolved customer references |
+| Installation progress | Two of three completed |
+
+The [CI workflow](.github/workflows/pipeline.yml) also tests failed loads, concurrency and recovery. Use the following instructions only for a separate, disposable database.
 
 ## Synthetic telecom subscription pipeline
 
