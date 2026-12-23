@@ -1,10 +1,14 @@
 # Telecom data pipeline
 
+**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#telecom)** · No sign-in or installation required.
+
+Replay a subscription load, change a fee and inspect the revenue and rejected rows. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+
 Load synthetic customer, subscription and installation records into PostgreSQL. The reporting dashboard connects business metrics to the ingestion runs that produced them.
 
 ![PostgreSQL dashboard showing two successful loads and stable subscription metrics](docs/demo.jpg)
 
-## Run the demo
+## Run locally
 
 Install PostgreSQL 16 server and client tools on Linux. Run as a regular user with `initdb`, `pg_ctl`, `psql` and `sha256sum` on PATH. Run these commands from the repository root in a Bash terminal with Python 3.12.
 
