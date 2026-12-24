@@ -1,8 +1,8 @@
 # Telecom data pipeline
 
-**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#telecom)** · No sign-in or installation required.
+**[Open the live Python app ↗](https://starzenpro-telecom.streamlit.app/)** · [Instant browser version](https://starzenpro.github.io/Starzenpro/#telecom)
 
-Replay a subscription load, change a fee and inspect the revenue and rejected rows. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+Reload three feeds into PostgreSQL and verify that recurring revenue stays stable. The [server app](cloud/streamlit_app.py) runs on Streamlit Community Cloud. If it is asleep, select the wake-up option and allow time for startup. Use sample data only. Temporary state can reset.
 
 Load synthetic customer, subscription and installation records into PostgreSQL. The reporting dashboard connects business metrics to the ingestion runs that produced them.
 
